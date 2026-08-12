@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package taskflow;
+option go_package = "taskflow/backend/api/proto";
+
+service TaskFlow {
+  rpc SubmitJob(SubmitJobRequest) returns (JobResponse);
+  rpc GetJobStatus(JobStatusRequest) returns (JobStatusResponse);
+  rpc StreamJobUpdates(JobStreamRequest) returns (stream JobUpdate);
+}
+
+message SubmitJobRequest {
+  string queue_id = 1;
+  string name = 2;
+  string type = 3;
+  bytes payload = 4;
+  int32 priority = 5;
+  int32 max_retries = 6;
+  string tenant_id = 7;
+}
+
+message JobResponse {
+  string id = 1;
+  string status = 2;
+  string queue_id = 3;
+  int64 created_at = 4;
+}
+
+message JobStatusRequest {
+  string job_id = 1;
+}
+
+message JobStatusResponse {
+  string job_id = 1;
+  string status = 2;
+  string worker_id = 3;
+  int64 started_at = 4;
+  int64 completed_at = 5;
+  string error = 6;
+}
+
+message JobStreamRequest {
+  string queue_id = 1;
+  string tenant_id = 2;
+}
+
+message JobUpdate {
+  string job_id = 1;
+  string status = 2;
+  string worker_id = 3;
+  int64 timestamp = 4;
+  bytes payload = 5;
+}
