@@ -67,11 +67,7 @@ backend/
 └── migrations/       # Database schema migrations
 ```
 
-## 💰 Monetization Strategy
 
-- **Free Tier**: 1,000 jobs/month, 1 worker, 7-day retention
-- **Pro ($49/mo)**: 100,000 jobs/month, 10 workers, 30-day retention, priority support
-- **Enterprise ($299/mo)**: Unlimited jobs, unlimited workers, SSO, audit logs, SLA
 
 ## 📚 Learning Path
 
