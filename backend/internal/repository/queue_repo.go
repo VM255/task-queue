@@ -108,7 +108,7 @@ func (r *queueRepo) List(ctx context.Context, tenantID string) ([]*domain.Queue,
 	}
 	defer rows.Close()
 
-	var queues []*domain.Queue
+	queues := make([]*domain.Queue, 0)
 	for rows.Next() {
 		queue := &domain.Queue{}
 		err := rows.Scan(

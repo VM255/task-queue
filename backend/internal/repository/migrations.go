@@ -3,8 +3,6 @@ package repository
 import (
 	"context"
 	"fmt"
-
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // RunMigrations executes all database migrations

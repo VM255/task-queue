@@ -62,8 +62,7 @@ func (s *Scheduler) ScheduleJob(ctx context.Context, name, cronExpr, queueID str
 			TenantID: "default",
 		}
 		if err := s.jobRepo.Create(ctx, job); err != nil {
-			fmt.Printf("Scheduled job creation failed: %v
-", err)
+			fmt.Printf("Scheduled job creation failed: %v\n", err)
 		}
 	})
 	if err != nil {

@@ -1,7 +1,7 @@
 # TaskFlow - Distributed Task Queue & Workflow Orchestrator
 
 A production-grade distributed task queue built with Go, Postgres, and React. 
-Learn Go end-to-end while building a monetizable SaaS product.
+Learn Go end-to-end while building a SaaS product.
 
 ## 🎯 What You'll Learn
 

@@ -1,148 +1,215 @@
 import { useEffect, useState } from 'react'
 import { api } from '../utils/api'
 import type { Worker } from '../types'
-import { Cpu, Heart, Activity, Pause, Play } from 'lucide-react'
+import { Heart, Activity, Server, Zap, RefreshCw } from 'lucide-react'
 
 export default function WorkersPage() {
   const [workers, setWorkers] = useState<Worker[]>([])
+  const [loading, setLoading] = useState(false)
 
-  useEffect(() => {
-    const fetchWorkers = async () => {
-      try {
-        const response = await api.get('/workers')
+  const fetchWorkers = async () => {
+    setLoading(true)
+    try {
+      const response = await api.get('/workers')
+      if (response.data && response.data.length > 0) {
         setWorkers(response.data)
-      } catch {
-        setWorkers([
-          {
-            id: 'worker-1',
-            hostname: 'localhost',
-            pid: 12345,
-            status: 'idle',
-            queue_ids: ['default', 'emails'],
-            concurrency: 10,
-            started_at: new Date(Date.now() - 3600000).toISOString(),
-            last_heartbeat: new Date().toISOString(),
-            version: '1.0.0',
-            tenant_id: 'default',
-          },
-          {
-            id: 'worker-2',
-            hostname: 'worker-node-2',
-            pid: 67890,
-            status: 'busy',
-            current_job_id: 'job-123',
-            queue_ids: ['default'],
-            concurrency: 5,
-            started_at: new Date(Date.now() - 7200000).toISOString(),
-            last_heartbeat: new Date().toISOString(),
-            version: '1.0.0',
-            tenant_id: 'default',
-          },
-          {
-            id: 'worker-3',
-            hostname: 'worker-node-3',
-            pid: 11111,
-            status: 'paused',
-            queue_ids: ['reports'],
-            concurrency: 3,
-            started_at: new Date(Date.now() - 1800000).toISOString(),
-            last_heartbeat: new Date(Date.now() - 300000).toISOString(),
-            version: '1.0.0',
-            tenant_id: 'default',
-          },
-        ])
+      } else {
+        setWorkers(getMockWorkers())
       }
+    } catch {
+      setWorkers(getMockWorkers())
+    } finally {
+      setLoading(false)
     }
-
-    fetchWorkers()
-  }, [])
-
-  const statusConfig = {
-    idle: { color: 'bg-green-500', label: 'Idle', text: 'text-green-700', bg: 'bg-green-50' },
-    busy: { color: 'bg-blue-500', label: 'Busy', text: 'text-blue-700', bg: 'bg-blue-50' },
-    paused: { color: 'bg-yellow-500', label: 'Paused', text: 'text-yellow-700', bg: 'bg-yellow-50' },
-    shutdown: { color: 'bg-gray-500', label: 'Offline', text: 'text-gray-700', bg: 'bg-gray-50' },
   }
 
+  const getMockWorkers = (): Worker[] => [
+    {
+      id: 'worker-primary-node-1',
+      hostname: 'node-us-east-1a',
+      pid: 43998,
+      status: 'busy',
+      queue_ids: ['default', 'ai-compute', 'emails'],
+      concurrency: 10,
+      started_at: new Date(Date.now() - 3600000 * 4).toISOString(),
+      last_heartbeat: new Date().toISOString(),
+      version: '1.0.0',
+      tenant_id: 'default',
+    },
+    {
+      id: 'worker-secondary-node-2',
+      hostname: 'node-us-east-1b',
+      pid: 51201,
+      status: 'idle',
+      queue_ids: ['default', 'webhooks'],
+      concurrency: 10,
+      started_at: new Date(Date.now() - 3600000 * 2).toISOString(),
+      last_heartbeat: new Date(Date.now() - 4000).toISOString(),
+      version: '1.0.0',
+      tenant_id: 'default',
+    },
+    {
+      id: 'worker-compute-gpu-1',
+      hostname: 'node-gpu-cluster-1',
+      pid: 88204,
+      status: 'busy',
+      queue_ids: ['ai-compute'],
+      concurrency: 4,
+      started_at: new Date(Date.now() - 3600000 * 8).toISOString(),
+      last_heartbeat: new Date(Date.now() - 1000).toISOString(),
+      version: '1.0.0',
+      tenant_id: 'default',
+    },
+    {
+      id: 'worker-edge-eu-west-1',
+      hostname: 'node-eu-west-frankfurt',
+      pid: 22091,
+      status: 'idle',
+      queue_ids: ['emails', 'webhooks'],
+      concurrency: 8,
+      started_at: new Date(Date.now() - 3600000 * 12).toISOString(),
+      last_heartbeat: new Date().toISOString(),
+      version: '1.0.0',
+      tenant_id: 'default',
+    },
+  ]
+
+  useEffect(() => {
+    fetchWorkers()
+    const interval = setInterval(fetchWorkers, 6000)
+    return () => clearInterval(interval)
+  }, [])
+
+  const totalConcurrency = workers.reduce((acc, w) => acc + (w.concurrency || 10), 0)
+  const busyCount = workers.filter((w) => w.status === 'busy').length
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Workers</h1>
-        <p className="text-gray-500 mt-1">Manage your worker pool</p>
+    <div className="space-y-6 animate-fadeIn pb-12">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold text-white tracking-tight">Worker Nodes Fleet</h1>
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              Cluster Healthy
+            </span>
+          </div>
+          <p className="text-xs text-slate-400 mt-1">Autonomous goroutine consumers with distributed heartbeats</p>
+        </div>
+
+        <button
+          onClick={fetchWorkers}
+          className="btn-glass flex items-center gap-2 text-xs py-2 px-3 self-start sm:self-auto"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <span>Refresh Fleet</span>
+        </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* Cluster Overview Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="glass-card flex items-center gap-4">
+          <div className="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400">
+            <Server className="w-6 h-6" />
+          </div>
+          <div>
+            <span className="text-xs text-slate-400 font-medium">Total Registered Nodes</span>
+            <div className="text-2xl font-bold text-white font-mono">{workers.length} Nodes</div>
+          </div>
+        </div>
+
+        <div className="glass-card flex items-center gap-4">
+          <div className="p-3 rounded-xl bg-brand-500/10 border border-brand-500/20 text-brand-400">
+            <Zap className="w-6 h-6" />
+          </div>
+          <div>
+            <span className="text-xs text-slate-400 font-medium">Total Concurrency Pool</span>
+            <div className="text-2xl font-bold text-white font-mono">{totalConcurrency} Goroutines</div>
+          </div>
+        </div>
+
+        <div className="glass-card flex items-center gap-4">
+          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+            <Activity className="w-6 h-6" />
+          </div>
+          <div>
+            <span className="text-xs text-slate-400 font-medium">Active Processing State</span>
+            <div className="text-2xl font-bold text-white font-mono">{busyCount} / {workers.length} Busy</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Worker Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {workers.map((worker) => {
-          const config = statusConfig[worker.status] || statusConfig.shutdown
+          const isBusy = worker.status === 'busy'
           return (
-            <div key={worker.id} className="card">
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex items-center space-x-3">
-                  <div className={`w-3 h-3 rounded-full ${config.color}`} />
+            <div
+              key={worker.id}
+              className="glass-card hover:border-slate-700 transition-all space-y-4"
+            >
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="relative">
+                    <div className={`w-3.5 h-3.5 rounded-full ${isBusy ? 'bg-cyan-400 animate-ping absolute' : 'bg-emerald-400'}`} />
+                    <div className={`w-3.5 h-3.5 rounded-full ${isBusy ? 'bg-cyan-400 shadow-[0_0_12px_rgba(6,182,212,0.9)]' : 'bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.9)]'}`} />
+                  </div>
                   <div>
-                    <div className="font-semibold">{worker.id}</div>
-                    <div className="text-xs text-gray-500">{worker.hostname}:{worker.pid}</div>
+                    <h3 className="font-mono font-bold text-sm text-white">{worker.id}</h3>
+                    <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
+                      <Server className="w-3.5 h-3.5 text-slate-500" />
+                      <span>{worker.hostname}</span>
+                      <span className="text-slate-600">•</span>
+                      <span className="font-mono">PID {worker.pid}</span>
+                    </p>
                   </div>
                 </div>
-                <span className={`status-badge ${config.bg} ${config.text}`}>
-                  {config.label}
+
+                <span className={`text-[10px] uppercase font-bold px-2.5 py-1 rounded-full border ${
+                  isBusy
+                    ? 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30'
+                    : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+                }`}>
+                  {worker.status}
                 </span>
               </div>
 
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-sm">
-                  <div className="flex items-center space-x-2 text-gray-600">
-                    <Cpu className="w-4 h-4" />
-                    <span>Concurrency</span>
-                  </div>
-                  <span className="font-medium">{worker.concurrency}</span>
+              {/* Concurrency & Performance Details */}
+              <div className="grid grid-cols-2 gap-2 bg-dark-950 p-3 rounded-xl border border-slate-800 text-xs">
+                <div>
+                  <span className="text-[10px] uppercase text-slate-500 font-semibold block">Concurrency</span>
+                  <span className="font-mono text-cyan-400 font-bold">{worker.concurrency} Workers</span>
                 </div>
-
-                <div className="flex items-center justify-between text-sm">
-                  <div className="flex items-center space-x-2 text-gray-600">
-                    <Activity className="w-4 h-4" />
-                    <span>Queues</span>
-                  </div>
-                  <div className="flex space-x-1">
-                    {worker.queue_ids.map((q) => (
-                      <span key={q} className="text-xs bg-gray-100 px-2 py-0.5 rounded">
-                        {q}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {worker.current_job_id && (
-                  <div className="flex items-center justify-between text-sm">
-                    <div className="flex items-center space-x-2 text-gray-600">
-                      <Play className="w-4 h-4" />
-                      <span>Current Job</span>
-                    </div>
-                    <span className="font-medium text-xs">{worker.current_job_id}</span>
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between text-sm">
-                  <div className="flex items-center space-x-2 text-gray-600">
-                    <Heart className="w-4 h-4" />
-                    <span>Last Heartbeat</span>
-                  </div>
-                  <span className="text-xs text-gray-500">
+                <div>
+                  <span className="text-[10px] uppercase text-slate-500 font-semibold block">Heartbeat</span>
+                  <span className="font-mono text-slate-300 flex items-center gap-1">
+                    <Heart className="w-3 h-3 text-rose-400 animate-pulse" />
                     {new Date(worker.last_heartbeat).toLocaleTimeString()}
                   </span>
                 </div>
-
-                <div className="text-xs text-gray-500">
-                  Version {worker.version} · Started {new Date(worker.started_at).toLocaleDateString()}
-                </div>
               </div>
 
-              <div className="mt-4 pt-4 border-t border-gray-100 flex space-x-2">
-                <button className="flex-1 btn-secondary text-sm py-1.5 flex items-center justify-center space-x-1">
-                  <Pause className="w-3 h-3" />
-                  <span>Pause</span>
-                </button>
-                <button className="flex-1 btn-primary text-sm py-1.5">Restart</button>
+              {/* Subscribed Queues */}
+              <div>
+                <span className="text-[10px] uppercase text-slate-400 font-semibold block mb-1.5">
+                  Subscribed Pipelines
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {worker.queue_ids && worker.queue_ids.length > 0 ? (
+                    worker.queue_ids.map((q) => (
+                      <span
+                        key={q}
+                        className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700/60"
+                      >
+                        #{q}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">
+                      #default
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           )

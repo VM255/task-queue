@@ -9,6 +9,10 @@ import (
 // It uses reflection-free JSON encoding
 var Logger *zap.SugaredLogger
 
+func init() {
+	InitLogger()
+}
+
 // InitLogger initializes the global logger
 func InitLogger() {
 	var logger *zap.Logger

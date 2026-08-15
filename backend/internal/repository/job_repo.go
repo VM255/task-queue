@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -187,7 +186,7 @@ func (r *jobRepo) List(ctx context.Context, filter domain.JobFilter) ([]*domain.
 	}
 	defer rows.Close()
 
-	var jobs []*domain.Job
+	jobs := make([]*domain.Job, 0)
 	for rows.Next() {
 		job := &domain.Job{}
 		err := rows.Scan(
@@ -364,7 +363,7 @@ func (r *jobRepo) SeedSampleData(ctx context.Context) error {
 	// Create a default queue if not exists
 	_, _ = r.pool.Exec(ctx, `
 		INSERT INTO queues (id, name, description, tenant_id, max_workers, rate_limit)
-		VALUES ($1, 'default', 'Default queue for all jobs', 'demo', 10, 100)
+		VALUES ($1, 'default', 'Default queue for all jobs', 'default', 10, 100)
 		ON CONFLICT (id) DO NOTHING
 	`, queueID)
 
@@ -382,7 +381,7 @@ func (r *jobRepo) SeedSampleData(ctx context.Context) error {
 			Status:     statuses[i%len(statuses)],
 			Priority:   domain.JobPriority(i%20 + 1),
 			MaxRetries: 3,
-			TenantID:   "demo",
+			TenantID:   "default",
 		}
 		if err := r.Create(ctx, job); err != nil {
 			return err

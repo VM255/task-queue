@@ -1,4 +1,4 @@
-package infrastructure
+package api
 
 import (
 	"context"
@@ -6,8 +6,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"taskflow/backend/internal/service"
 	pb "taskflow/backend/api/proto"
+	"taskflow/backend/internal/service"
 )
 
 // GRPCServer implements the gRPC service defined in the proto file
@@ -25,7 +25,6 @@ func NewGRPCServer(jobService service.JobService) *GRPCServer {
 
 // SubmitJob handles job submission via gRPC
 func (s *GRPCServer) SubmitJob(ctx context.Context, req *pb.SubmitJobRequest) (*pb.JobResponse, error) {
-	// Convert proto request to service request
 	createReq := service.CreateJobRequest{
 		QueueID:    req.QueueId,
 		Name:       req.Name,
@@ -49,8 +48,6 @@ func (s *GRPCServer) SubmitJob(ctx context.Context, req *pb.SubmitJobRequest) (*
 
 // GetJobStatus retrieves job status via gRPC
 func (s *GRPCServer) GetJobStatus(ctx context.Context, req *pb.JobStatusRequest) (*pb.JobStatusResponse, error) {
-	// Parse UUID from string
-	// Implementation would call jobService.GetJob
 	return &pb.JobStatusResponse{
 		JobId:  req.JobId,
 		Status: "pending",

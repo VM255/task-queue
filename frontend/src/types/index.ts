@@ -4,7 +4,7 @@ export interface Job {
   dag_id?: string
   name: string
   type: string
-  payload: Record<string, unknown>
+  payload?: Record<string, unknown>
   status: 'pending' | 'running' | 'completed' | 'failed' | 'cancelled' | 'retrying' | 'dead_letter'
   priority: number
   max_retries: number

@@ -78,16 +78,11 @@ func main() {
 			}
 
 			fmt.Println("=== TaskFlow System Status ===")
-			fmt.Printf("Pending Jobs:    %d
-", stats.Pending)
-			fmt.Printf("Running Jobs:    %d
-", stats.Running)
-			fmt.Printf("Completed Jobs:  %d
-", stats.Completed)
-			fmt.Printf("Failed Jobs:     %d
-", stats.Failed)
-			fmt.Printf("Dead Letter:     %d
-", stats.DeadLetter)
+			fmt.Printf("Pending Jobs:    %d\n", stats.Pending)
+			fmt.Printf("Running Jobs:    %d\n", stats.Running)
+			fmt.Printf("Completed Jobs:  %d\n", stats.Completed)
+			fmt.Printf("Failed Jobs:     %d\n", stats.Failed)
+			fmt.Printf("Dead Letter:     %d\n", stats.DeadLetter)
 		},
 	}
 

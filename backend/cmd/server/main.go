@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"net"
 	"net/http"
@@ -85,7 +84,7 @@ func main() {
 
 	// LEARNING: gRPC server for high-performance internal communication
 	grpcServer := grpc.NewServer()
-	pb.RegisterTaskFlowServer(grpcServer, infrastructure.NewGRPCServer(jobService))
+	pb.RegisterTaskFlowServer(grpcServer, api.NewGRPCServer(jobService))
 
 	// LEARNING: Graceful shutdown with signal handling
 	// Go uses channels for communication between goroutines, including OS signals

@@ -17,7 +17,9 @@ export function useAPI<T>() {
   const execute = useCallback(async (method: 'get' | 'post' | 'put' | 'delete', url: string, body?: unknown) => {
     setState(prev => ({ ...prev, loading: true, error: null }))
     try {
-      const response = await api[method](url, body)
+      const response = method === 'get' || method === 'delete' 
+        ? await api[method](url)
+        : await api[method](url, body)
       setState({ data: response.data, loading: false, error: null })
       return response.data
     } catch (err: unknown) {
